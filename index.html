@@ -5,16 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Barbarisa — блог мультяшного персонажа</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 640px; margin: 60px auto; padding: 0 20px; line-height: 1.6; color: #333; }
-    h1 { color: #222; }
-    a { color: #0066cc; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
+      max-width: 640px; 
+      margin: 60px auto; 
+      padding: 0 20px; 
+      line-height: 1.6; 
+      color: #333; 
+      
+      /* --- НАЧАЛО ИЗМЕНЕНИЙ ДЛЯ ФОНА --- */
+      
+      /* Подключаем картинку. Убедитесь, что имя файла совпадает с тем, что вы загрузили */
+      background-image: url('сandys-bg.png'); 
+      
+      /* Растягиваем картинку на весь экран */
+      background-size: cover; 
+      
+      /* Центрируем картинку */
+      background-position: center; 
+      
+      /* Фиксируем фон, чтобы он не двигался при прокрутке текста */
+      background-attachment: fixed; 
+      
+      /* --- КОНЕЦ ИЗМЕНЕНИЙ --- */
+    }
+
+    /* Добавляем белую подложку под текст, чтобы он читался на пестром фоне */
+    .content-box {
+      background-color: rgba(255, 255, 255, 0.9); /* Белый цвет с 90% непрозрачности */
+      padding: 30px;
+      border-radius: 15px; /* Скругленные углы */
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1); /* Легкая тень */
+      backdrop-filter: blur(5px); /* Эффект размытия фона под блоком (для красоты) */
+    }
+
+    h1 { color: #222; margin-top: 0; }
+    a { color: #d63384; font-weight: bold; text-decoration: none; border-bottom: 2px solid #d63384; }
+    a:hover { color: #a61e61; border-bottom-color: #a61e61; }
     p { margin: 1em 0; }
   </style>
 </head>
 <body>
-  <h1>barbarisa.top</h1>
-  <p>Блог мультяшного персонажа.</p>
-  <p>Просто блог для саморазвлечения</p>
-  <p><a href="https://barbarisa.top">Основная версия сайта</a></p>
+  
+  <!-- Оборачиваем контент в блок с белой подложкой -->
+  <div class="content-box">
+    <h1>barbarisa.top</h1>
+    <p>Блог мультяшного персонажа.</p>
+    <p>Просто блог для саморазвлечения</p>
+    <p><a href="https://barbarisa.top">Основная версия сайта</a></p>
+  </div>
+
 </body>
 </html>
