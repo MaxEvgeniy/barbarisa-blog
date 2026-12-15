@@ -1,0 +1,124 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #81D8D0; /* Цвет Тиффани */
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Контейнер для конфет — на весь экран, под контентом */
+#candies-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none; /* Пропускаем клики сквозь */
+}
+
+/* Обёртка одной конфеты + её тени */
+.candy-wrapper {
+  position: absolute;
+  will-change: transform;
+  /* transition уберём — будем двигать через requestAnimationFrame */
+}
+
+/* Сама конфета (Rive canvas) */
+.candy-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
+.candy-canvas,
+.candy-shadow {
+  background: transparent !important;
+}
+
+/* Тень под конфетой */
+.candy-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  filter: brightness(0); /* Чёрный силуэт */
+  pointer-events: none;
+}
+
+/* Шапка */
+.header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 40px 20px 20px;
+}
+
+.logo-svg {
+  max-width: 320px;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+}
+
+/* Контент-блок */
+.content-box {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 20px auto;
+  padding: 30px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.content-box h1 {
+  color: #222;
+  margin-bottom: 16px;
+  font-size: 28px;
+}
+
+.content-box p {
+  margin: 1em 0;
+  line-height: 1.6;
+  color: #333;
+  font-size: 16px;
+}
+
+.content-box a {
+  color: #d63384;
+  font-weight: bold;
+  text-decoration: none;
+  border-bottom: 2px solid #d63384;
+  transition: color 0.2s;
+}
+
+.content-box a:hover {
+  color: #a61e61;
+  border-bottom-color: #a61e61;
+}
+
+/* Подвал */
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 30px 20px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.candy-canvas,
+.candy-shadow {
+  background: transparent !important;
+}
