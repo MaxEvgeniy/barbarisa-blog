@@ -21,35 +21,35 @@ body {
   height: 100vh;
   z-index: 0;
   pointer-events: none; /* Пропускаем клики сквозь */
+  overflow: hidden;
 }
 
 /* Обёртка одной конфеты + её тени */
 .candy-wrapper {
   position: absolute;
   will-change: transform;
-  /* transition уберём — будем двигать через requestAnimationFrame */
 }
 
-/* Сама конфета (Rive canvas) */
-.candy-canvas {
+/* Сама конфета */
+.candy-svg {
   position: relative;
   z-index: 2;
   display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.candy-canvas,
-.candy-shadow {
-  background: transparent !important;
-}
-
-/* Тень под конфетой */
+/* Тень под конфетой — точный силуэт по контуру */
 .candy-shadow {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  filter: brightness(0); /* Чёрный силуэт */
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  /* Превращаем SVG в чёрный силуэт */
+  filter: brightness(0);
 }
 
 /* Шапка */
@@ -61,10 +61,12 @@ body {
 }
 
 .logo-svg {
-  max-width: 320px;
+  max-width: 400px;       /* Чуть шире, так как логотип горизонтальный */
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+  display: block;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
 }
 
 /* Контент-блок */
@@ -116,9 +118,4 @@ body {
   color: rgba(0, 0, 0, 0.45);
   font-size: 14px;
   letter-spacing: 2px;
-}
-
-.candy-canvas,
-.candy-shadow {
-  background: transparent !important;
 }

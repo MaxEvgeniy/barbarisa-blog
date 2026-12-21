@@ -3,27 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Barbarisa</title>
-
+  <title>Barbarisa — блог мультяшного персонажа</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Иконка сайта (эмодзи-конфета) -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>">
 </head>
 <body>
 
-  <!-- Контейнер для Rive-конфет -->
+  <!-- Контейнер для SVG-конфет -->
   <div id="candies-container"></div>
 
   <!-- Шапка с логотипом -->
-  <header class="header">
-    <svg class="logo-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
-      <rect width="300" height="80" rx="15" fill="#FFF" opacity="0.9"/>
-      <text x="150" y="52" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#FF6B9D" text-anchor="middle">Барбариса</text>
-    </svg>
-  </header>
+<header class="header">
+  <img class="logo-svg" src="logo.svg" alt="Барбариса">
+</header>
 
   <!-- Основной контент -->
   <main class="content-box">
-
     <h1>barbarisa.top</h1>
     <p>Блог мультяшного персонажа.</p>
     <p>Просто блог для саморазвлечения</p>
@@ -33,10 +29,9 @@
   <!-- Подвал -->
   <footer class="footer">© 2026 г.</footer>
 
-  <!-- Rive плеер (локальный) -->
-  <!--<script src="rive.js"></script> -->
-  <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@latest/rive.js"></script>
-  <!-- Генератор конфет -->
+  <!-- Массив конфет -->
+  <script src="candies.js"></script>
+  <!-- Генератор фона -->
   <script src="candies-generator.js"></script>
 
 </body>
