@@ -33,17 +33,14 @@ function generatePositions(count) {
   for (let i = 0; i < count; i++) {
     const col = i % cols;
     const row = Math.floor(i / cols);
-
     // Случайное смещение внутри ячейки
     const offsetX = rand(-cellW * CONFIG.jitter, cellW * CONFIG.jitter);
     const offsetY = rand(-cellH * CONFIG.jitter, cellH * CONFIG.jitter);
-
     positions.push({
       x: col * cellW + cellW / 2 + offsetX,
       y: row * cellH + cellH / 2 + offsetY,
     });
   }
-
   return positions;
 }
 
@@ -59,8 +56,9 @@ function createCandy(position, index) {
   wrapper.className = 'candy-wrapper';
   wrapper.style.left = `${position.x}px`;
   wrapper.style.top = `${position.y}px`;
+
   const rotation = rand(-45, 45); // случайный поворот от -45 до 45 градусов
-  wrapper.dataset.rotation = rotation; // сохраняем для анимации
+  wrapper.dataset.rotation = rotation;
   wrapper.style.transform = `translate(-50%, -50%) rotate(${rotation}deg)`;
 
   // Canvas для Rive (сама конфета)
@@ -93,11 +91,11 @@ function createCandy(position, index) {
       alignment: rive.Alignment.Center,
     }),
     onLoad: () => {
-     // ждём первый отрисованный кадр, иначе тень скопируется пустой
-     setTimeout(() => {
-      const ctx = shadow.getContext('2d');
-      ctx.drawImage(canvas, 0, 0, size, size);
-     }, 200);
+      // ждём первый отрисованный кадр, иначе тень скопируется пустой
+      setTimeout(() => {
+        const ctx = shadow.getContext('2d');
+        ctx.drawImage(canvas, 0, 0, size, size);
+      }, 200);
     },
     onLoadError: (e) => {
       console.error('Ошибка загрузки Rive:', e);
@@ -112,7 +110,7 @@ function createCandy(position, index) {
     baseY: position.y,
     depth: rand(0.3, 1.0),
     size,
-    rotation, // ← добавить эту строку
+    rotation, // тот же угол, что и в исходном transform обёртки
   });
 }
 
@@ -164,9 +162,8 @@ function animate() {
   candies.forEach(c => {
     const moveX = currentX * c.depth * CONFIG.parallaxStrength;
     const moveY = currentY * c.depth * CONFIG.parallaxStrength;
-
     c.wrapper.style.transform =
-    `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) rotate(${c.rotation}deg)`;
+      `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px)) rotate(${c.rotation}deg)`;
   });
 
   requestAnimationFrame(animate);
