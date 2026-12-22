@@ -3,41 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Barbarisa</title>
-
-  <link rel="stylesheet" href="style.css">
+  <title>Барбариса — сладкий мир одной девочки</title>
+  <meta name="description" content="Комиксы, истории и галерея от имени Барбарисы — девочки из конфетной страны.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Контейнер для Rive-конфет -->
+  <!-- Фон: Rive-конфеты. Генератор сам наполняет этот контейнер -->
   <div id="candies-container"></div>
 
-  <!-- Шапка с логотипом -->
-  <header class="header">
-    <svg class="logo-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
-      <rect width="300" height="80" rx="15" fill="#FFF" opacity="0.9"/>
-      <text x="150" y="52" font-family="Arial, sans-serif" font-size="36" font-weight="bold" fill="#FF6B9D" text-anchor="middle">Барбариса</text>
-    </svg>
-  </header>
+  <div id="container">
 
-  <!-- Основной контент -->
-  <main class="content-box">
+    <aside id="sidebar">
+      <a class="logo" href="index.html">
+        <img class="logo-svg" src="logo.svg" alt="Барбариса — на главную">
+      </a>
+      <p class="tagline">блог мультяшной девочки</p>
 
-    <h1>barbarisa.top</h1>
-    <p>Блог мультяшного персонажа.</p>
-    <p>Просто блог для саморазвлечения</p>
-    <p><a href="https://barbarisa.top">Основная версия сайта</a></p>
-  </main>
+      <div id="barbarisa">
+        <!-- character.js подставит сюда живой SVG -->
+        <noscript><img src="Barbarisa-rive.svg" alt="Барбариса"></noscript>
+      </div>
 
-  <!-- Подвал -->
-  <footer class="footer">© 2026 г.</footer>
+      <nav class="menu">
+        <ul>
+          <li><a class="active" href="index.html">🍬 Главная</a></li>
+          <li><a class="soon" href="#">🍭 Комиксы</a></li>
+          <li><a class="soon" href="#">🍫 Истории</a></li>
+          <li><a class="soon" href="#">🎀 Галерея</a></li>
+          <li><a class="soon" href="#">🍰 Обо мне</a></li>
+        </ul>
+      </nav>
 
-  <!-- Rive плеер (локальный) -->
-  <!--<script src="rive.js"></script> -->
+      <div class="widget">
+        <h3>Конфета дня</h3>
+        <p id="candy-fact">Барбарис растёт на колючих кустах, а конфеты — на добрых страницах!</p>
+        <button id="candy-more" type="button">Другая!</button>
+      </div>
+    </aside>
+
+    <main id="content">
+
+      <article class="post featured">
+        <span class="badge">🍬 Свеженькое!</span>
+        <h1>Привет! Я — Барбариса!</h1>
+        <p class="meta">22 декабря 2026 · Барбариса · пока без комментариев</p>
+        <p>Добро пожаловать в мой сладкий мир! Видите, как за окном летают конфеты?
+           Это мой родной город, и он немножко живёт своей жизнью: подвигайте мышкой —
+           конфеты поплывут за вами. А если вы с телефона, просто наклоните его!</p>
+        <p>Я живу здесь с бантом набекрень и вечно с конфетой в кармане. Скоро тут
+           появятся мои комиксы, истории и целая галерея приключений. А пока —
+           устраивайтесь поудобнее, я вам помашу!</p>
+        <a class="more" href="#">Читать дальше →</a>
+      </article>
+
+      <article class="post">
+        <h2>Как я приручила мармеладного кота</h2>
+        <p class="meta">18 декабря 2026 · Барбариса</p>
+        <p>Он был липкий, недоверчивый и пах апельсином. Три леденца, одна погоня
+           по карамельным крышам — и теперь он мурчит у меня на коленях…</p>
+        <a class="more" href="#">Читать дальше →</a>
+      </article>
+
+      <article class="post">
+        <h2>Леденцовый дождь и один очень мокрый зонтик</h2>
+        <p class="meta">10 декабря 2026 · Барбариса</p>
+        <p>Синоптики обещали «небольшую карамель». Они не соврали. Мой зонтик
+           теперь официально — самый сладкий предмет в городе…</p>
+        <a class="more" href="#">Читать дальше →</a>
+      </article>
+
+      <p class="coming">Скоро тут будет больше историй… 🍭</p>
+    </main>
+
+    <footer>
+      <div class="stripe"></div>
+      <p>© 2026 Барбариса · barbarisa.top · сделано с любовью и сахаром 🍬</p>
+    </footer>
+  </div>
+
+  <!-- Rive: CDN, как в текущей версии (локальный rive.js — запасной вариант) -->
+  <!-- <script src="rive.js"></script> -->
   <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@latest/rive.js"></script>
-  <!-- Генератор конфет -->
   <script src="candies-generator.js"></script>
-
+  <script src="character.js"></script>
 </body>
 </html>

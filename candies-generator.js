@@ -93,9 +93,11 @@ function createCandy(position, index) {
       alignment: rive.Alignment.Center,
     }),
     onLoad: () => {
-      // Клонируем содержимое в тень
+     // ждём первый отрисованный кадр, иначе тень скопируется пустой
+     setTimeout(() => {
       const ctx = shadow.getContext('2d');
       ctx.drawImage(canvas, 0, 0, size, size);
+     }, 200);
     },
     onLoadError: (e) => {
       console.error('Ошибка загрузки Rive:', e);
@@ -110,7 +112,7 @@ function createCandy(position, index) {
     baseY: position.y,
     depth: rand(0.3, 1.0),
     size,
-    rotation: rand(-45, 45), // ← добавить эту строку
+    rotation, // ← добавить эту строку
   });
 }
 
