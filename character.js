@@ -1,19 +1,31 @@
-/* Барбариса: оживляет девочку. SVG — инлайном или файлом; битых картинок не бывает. */
+/* Барбариса: оживляет девочку. Поддерживает и сырой Corel-экспорт (Barbarisa-1.1.svg),
+   и подготовленную rive-версию, и инлайновый SVG. Битых картинок не бывает. */
 (() => {
   const slot = document.getElementById('barbarisa');
   if (!slot) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
 
   const CANDIDATES = [
+    'Barbarisa-1.1.svg',
     'Barbarisa-rive.svg',
+    'barbarisa-1.1.svg',
     'barbarisa-rive.svg',
-    'Barbarisa-Rive.svg',
-    'barbarisa.svg',
-    'assets/Barbarisa-rive.svg',
-    'img/Barbarisa-rive.svg',
+    'Barbarisa.svg',
+    'assets/Barbarisa-1.1.svg',
   ];
 
-  /* Запасная девочка (чистая геометрия, та же палитра) — только если файла нет */
+  /* Палитра из <style> сырого экспорта — чтобы не тащить глобальный CSS на страницу */
+  const FILL = {
+    fil0: '#D2AE6D', fil1: '#F58634', fil2: '#FFFBD6', fil3: '#FFF212',
+    fil4: '#FEFEFE', fil5: '#00A859', fil6: '#373435', fil7: '#8A728E',
+    fil8: '#EC268F', fil9: '#A53692',
+  };
+  const STROKE = {
+    str0: '#373435', str1: '#A53692',
+  };
+
+  /* Запасная девочка — только если файла нет совсем */
   const FALLBACK_GIRL = `
 <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
   <g id="hair_back"><ellipse cx="100" cy="120" rx="70" ry="80" fill="#D2AE6D"/></g>
@@ -37,12 +49,57 @@
   <g id="shoes"><ellipse cx="80" cy="292" rx="18" ry="9" fill="#373435"/><ellipse cx="120" cy="292" rx="18" ry="9" fill="#373435"/></g>
 </svg>`;
 
+  /* Классы -> атрибуты, убираем глобальный <style> и служебное */
+  function inlinePaints(svg) {
+    svg.querySelectorAll('style, metadata').forEach(n => n.remove());
+    svg.querySelectorAll('[class]').forEach(el => {
+      el.getAttribute('class').split(/\s+/).forEach(tok => {
+        if (FILL[tok]) el.setAttribute('fill', FILL[tok]);
+        if (STROKE[tok]) {
+          el.setAttribute('stroke', STROKE[tok]);
+          el.setAttribute('stroke-width', '2.07');
+          el.setAttribute('stroke-miterlimit', '22.9256');
+        }
+      });
+      el.removeAttribute('class');
+    });
+  }
+
+  /* Авто-разметка сырого экспорта: глаза и правая рука */
+  function tag(svg) {
+    if (svg.querySelector('#eye_l')) return; // уже подготовлен
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const W = (vb && vb.width) || 11822, H = (vb && vb.height) || 22364;
+
+    const eyeGs = [...svg.querySelectorAll('g')]
+      .filter(g => g.querySelector('circle[fill="#00A859"]'));
+    eyeGs.slice(0, 2).forEach((g, i) => {
+      const white = g.previousElementSibling;
+      const eye = document.createElementNS(NS, 'g');
+      eye.id = i ? 'eye_r' : 'eye_l';
+      g.parentNode.insertBefore(eye, white || g);
+      if (white) eye.append(white);
+      eye.append(g);
+      g.id = i ? 'pupils_r' : 'pupils_l';
+    });
+
+    let hand = null;
+    for (const p of svg.querySelectorAll('path[fill="#FFFBD6"]')) {
+      const b = p.getBBox();
+      const cx = (b.x + b.width / 2) / W, cy = (b.y + b.height / 2) / H;
+      if (cx > 0.6 && cy < 0.45) { hand = p; break; }
+    }
+    if (hand) hand.id = 'hand_r';
+  }
+
   function adopt(svg) {
     svg.removeAttribute('width');
     svg.removeAttribute('height');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Барбариса машет рукой');
     svg.querySelectorAll('[id]').forEach(el => { el.id = el.id.trim(); });
+    inlinePaints(svg);
+    tag(svg);
     if (!reduced) { blink(svg); pupils(svg); }
   }
 
@@ -59,6 +116,7 @@
           if (!/<svg/i.test(txt)) continue;
           slot.innerHTML = txt
             .replace(/<\?xml[\s\S]*?\?>/, '')
+            .replace(/<!DOCTYPE[^>]*>/i, '')
             .replace(/<!--[\s\S]*?-->/g, '');
           const svg = slot.querySelector('svg');
           if (svg) { adopt(svg); return; }
@@ -67,11 +125,11 @@
       slot.innerHTML = FALLBACK_GIRL;
       const svg = slot.querySelector('svg');
       if (svg) adopt(svg);
-      console.warn('[Барбариса] Barbarisa-rive.svg не найден. Положи файл рядом с index.html и закоммить его — тогда появится настоящая девочка. Пока показываю запасную.');
+      console.warn('[Барбариса] Не нашла Barbarisa-1.1.svg рядом с index.html. Положи файл в корень и закоммить — пока показываю запасную девочку.');
     })();
   }
 
-  /* Моргание: группы глаз сплющиваются на 140 мс каждые 2.5–6 с */
+  /* Моргание */
   function blink(svg) {
     const eyes = ['#eye_l', '#eye_r'].map(s => svg.querySelector(s)).filter(Boolean);
     if (!eyes.length) return;
@@ -88,23 +146,34 @@
     })();
   }
 
-  /* Зрачки тянутся к курсору; смещение масштабируется от радиуса радужки */
+  /* Зрачки тянутся к курсору; смещение масштабируется от размера радужки */
   function pupils(svg) {
-    const pairs = [['#iris_l', '#pupil_l'], ['#iris_r', '#pupil_r']]
-      .map(([a, b]) => [svg.querySelector(a), svg.querySelector(b)])
-      .filter(([a, b]) => a && b);
-    if (!pairs.length) return;
+    const eyes = ['l', 'r'].map(side => {
+      const eyeG = svg.querySelector('#eye_' + side);
+      if (!eyeG) return null;
+      let moves = [svg.querySelector('#pupils_' + side)].filter(Boolean);
+      if (!moves.length) {
+        const i = svg.querySelector('#iris_' + side), p = svg.querySelector('#pupil_' + side);
+        if (i && p) moves = [i, p];
+      }
+      if (!moves.length) {
+        const g = eyeG.querySelector('g');
+        if (g) moves = [g];
+      }
+      if (!moves.length) return null;
+      return { moves, rad: moves[0].getBBox().width / 2 };
+    }).filter(Boolean);
+    if (!eyes.length) return;
+
     addEventListener('pointermove', ev => {
       const r = svg.getBoundingClientRect();
       if (!r.width) return;
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
       const dx = clamp((ev.clientX - (r.left + r.width / 2)) / innerWidth * 2.4, -1, 1);
       const dy = clamp((ev.clientY - (r.top + r.height * 0.3)) / innerHeight * 2.4, -1, 1);
-      pairs.forEach(([iris, pupil]) => {
-        const rad = parseFloat(iris.getAttribute('r')) || 10;
+      eyes.forEach(({ moves, rad }) => {
         const mx = dx * rad * 0.32, my = dy * rad * 0.26;
-        iris.setAttribute('transform', `translate(${mx} ${my})`);
-        pupil.setAttribute('transform', `translate(${mx} ${my})`);
+        moves.forEach(m => m.setAttribute('transform', `translate(${mx} ${my})`));
       });
     }, { passive: true });
   }
