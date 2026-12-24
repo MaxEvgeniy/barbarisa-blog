@@ -1,10 +1,11 @@
-/* Барбариса: оживляет девочку. Поддерживает и сырой Corel-экспорт (Barbarisa-1.1.svg),
-   и подготовленную rive-версию, и инлайновый SVG. Битых картинок не бывает. */
+/* Барбариса: оживляет девочку. Corel-экспорт (Barbarisa-1.1.svg), rive-версия или инлайн. */
 (() => {
   const slot = document.getElementById('barbarisa');
   if (!slot) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NS = 'http://www.w3.org/2000/svg';
+
+  const IDLE = { float: true, wave: true };
 
   const CANDIDATES = [
     'Barbarisa-1.1.svg',
@@ -15,17 +16,13 @@
     'assets/Barbarisa-1.1.svg',
   ];
 
-  /* Палитра из <style> сырого экспорта — чтобы не тащить глобальный CSS на страницу */
   const FILL = {
     fil0: '#D2AE6D', fil1: '#F58634', fil2: '#FFFBD6', fil3: '#FFF212',
     fil4: '#FEFEFE', fil5: '#00A859', fil6: '#373435', fil7: '#8A728E',
     fil8: '#EC268F', fil9: '#A53692',
   };
-  const STROKE = {
-    str0: '#373435', str1: '#A53692',
-  };
+  const STROKE = { str0: '#373435', str1: '#A53692' };
 
-  /* Запасная девочка — только если файла нет совсем */
   const FALLBACK_GIRL = `
 <svg viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
   <g id="hair_back"><ellipse cx="100" cy="120" rx="70" ry="80" fill="#D2AE6D"/></g>
@@ -49,7 +46,6 @@
   <g id="shoes"><ellipse cx="80" cy="292" rx="18" ry="9" fill="#373435"/><ellipse cx="120" cy="292" rx="18" ry="9" fill="#373435"/></g>
 </svg>`;
 
-  /* Классы -> атрибуты, убираем глобальный <style> и служебное */
   function inlinePaints(svg) {
     svg.querySelectorAll('style, metadata').forEach(n => n.remove());
     svg.querySelectorAll('[class]').forEach(el => {
@@ -65,22 +61,40 @@
     });
   }
 
-  /* Авто-разметка сырого экспорта: глаза и правая рука */
   function tag(svg) {
-    if (svg.querySelector('#eye_l')) return; // уже подготовлен
+    if (svg.querySelector('#eye_l')) return;
     const vb = svg.viewBox && svg.viewBox.baseVal;
     const W = (vb && vb.width) || 11822, H = (vb && vb.height) || 22364;
 
+    const isGreen = n => n.tagName === 'circle' && n.getAttribute('fill') === '#00A859';
     const eyeGs = [...svg.querySelectorAll('g')]
-      .filter(g => g.querySelector('circle[fill="#00A859"]'));
+      .filter(g => [...g.children].some(isGreen));
+
+    /* ресничная кайма: тёмные пути в зоне глаз (выше рта) */
+    const lashes = [...svg.querySelectorAll('path[fill="#373435"]')].filter(p => {
+      const b = p.getBBox();
+      return (b.y + b.height / 2) / H < 0.25 && b.width < 0.4 * W;
+    });
+
     eyeGs.slice(0, 2).forEach((g, i) => {
-      const white = g.previousElementSibling;
+      let white = g.previousElementSibling;
+      if (!(white && white.tagName === 'path' && white.getAttribute('fill') === '#FEFEFE')) white = null;
       const eye = document.createElementNS(NS, 'g');
       eye.id = i ? 'eye_r' : 'eye_l';
       g.parentNode.insertBefore(eye, white || g);
       if (white) eye.append(white);
       eye.append(g);
       g.id = i ? 'pupils_r' : 'pupils_l';
+
+      /* ближайшая кайма -> этому глазу, чтобы моргала вместе с ним */
+      const eb = eye.getBBox(), ecx = eb.x + eb.width / 2;
+      let best = null, bd = Infinity;
+      lashes.forEach(p => {
+        const b = p.getBBox();
+        const d = Math.abs((b.x + b.width / 2) - ecx);
+        if (d < bd) { bd = d; best = p; }
+      });
+      if (best) best.id = i ? 'lash_r' : 'lash_l';
     });
 
     let hand = null;
@@ -100,6 +114,12 @@
     svg.querySelectorAll('[id]').forEach(el => { el.id = el.id.trim(); });
     inlinePaints(svg);
     tag(svg);
+    /* силуэтная тень позади девочки, чтобы не терялась на светлой панели */
+    svg.style.filter =
+      'drop-shadow(0 0 6px rgba(165,54,146,.30)) drop-shadow(0 6px 16px rgba(165,54,146,.22))';
+    if (!IDLE.float) slot.style.animation = 'none';
+    const hand = svg.querySelector('#hand_r');
+    if (hand && !IDLE.wave) hand.style.animation = 'none';
     if (!reduced) { blink(svg); pupils(svg); }
   }
 
@@ -120,33 +140,39 @@
             .replace(/<!--[\s\S]*?-->/g, '');
           const svg = slot.querySelector('svg');
           if (svg) { adopt(svg); return; }
-        } catch (e) { /* пробуем следующий путь */ }
+        } catch (e) { /* следующий путь */ }
       }
       slot.innerHTML = FALLBACK_GIRL;
       const svg = slot.querySelector('svg');
       if (svg) adopt(svg);
-      console.warn('[Барбариса] Не нашла Barbarisa-1.1.svg рядом с index.html. Положи файл в корень и закоммить — пока показываю запасную девочку.');
+      console.warn('[Барбариса] Barbarisa-1.1.svg не найден рядом с index.html — показываю запасную девочку.');
     })();
   }
 
-  /* Моргание */
+  /* Моргание: сжимаются белок+радужка И ресничная кайма -> глаз закрывается целиком */
   function blink(svg) {
-    const eyes = ['#eye_l', '#eye_r'].map(s => svg.querySelector(s)).filter(Boolean);
-    if (!eyes.length) return;
-    eyes.forEach(e => {
+    const parts = [];
+    ['l', 'r'].forEach(side => {
+      const e = svg.querySelector('#eye_' + side);
+      if (e) parts.push(e);
+      const l = svg.querySelector('#lash_' + side);
+      if (l) parts.push(l);
+    });
+    if (!parts.length) return;
+    parts.forEach(e => {
       e.style.transformBox = 'fill-box';
       e.style.transformOrigin = 'center';
       e.style.transition = 'transform 90ms ease-in';
     });
     (function next() {
       setTimeout(() => {
-        eyes.forEach(e => e.style.transform = 'scaleY(.06)');
-        setTimeout(() => { eyes.forEach(e => e.style.transform = 'scaleY(1)'); next(); }, 140);
+        parts.forEach(e => e.style.transform = 'scaleY(.06)');
+        setTimeout(() => { parts.forEach(e => e.style.transform = 'scaleY(1)'); next(); }, 140);
       }, 2500 + Math.random() * 3500);
     })();
   }
 
-  /* Зрачки тянутся к курсору; смещение масштабируется от размера радужки */
+  /* Зрачки тянутся к курсору; двигаем только группы iris+pupil */
   function pupils(svg) {
     const eyes = ['l', 'r'].map(side => {
       const eyeG = svg.querySelector('#eye_' + side);
