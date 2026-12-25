@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#81D8D0">
   <title>Барбариса — сладкий мир одной девочки</title>
   <meta name="description" content="Комиксы, истории и галерея от имени Барбарисы — девочки из конфетной страны.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍬</text></svg>">
@@ -42,16 +43,18 @@
         <h1 id="feed-title">Все истории</h1>
         <div class="feed-tools">
           <input id="search" type="search" placeholder="Поиск по историям…" aria-label="Поиск">
-          <button id="refresh" type="button" title="Перечитать папку /stories">⟳</button>
+          <button id="refresh" type="button" title="Перечитать папки категорий">⟳</button>
         </div>
       </div>
+
+      <div id="reader" hidden></div>
+
       <div id="feed"></div>
       <nav class="pager">
         <button id="prev" type="button">← Назад</button>
         <span id="pageinfo"></span>
         <button id="next" type="button">Далее →</button>
       </nav>
-      <div id="reader" hidden></div>
     </main>
 
     <footer>
@@ -60,8 +63,24 @@
     </footer>
   </div>
 
-  <!-- <script src="rive.js"></script> -->
   <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@latest/rive.js"></script>
+  <script>
+  if (window.rive && rive.Rive && rive.Rive.suppressDeprecationWarnings) {
+    rive.Rive.suppressDeprecationWarnings = ['default-state-machine', 'animations-param'];
+  }
+</script>
+  <script>if (window.rive && rive.Rive) rive.Rive.suppressDeprecationWarnings = ['default-state-machine'];</script>
+  <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@latest/rive.js"></script>
+<script>
+  // Подавляем предупреждения
+  if (window.rive && rive.Rive) {
+    rive.Rive.suppressDeprecationWarnings = ['default-state-machine', 'animations-param'];
+  }
+  // Заранее компилируем WASM — он будет готов к моменту открытия любой .riv
+  if (window.rive && rive.RuntimeLoader) {
+    rive.RuntimeLoader.preloadWasm();
+  }
+</script>
   <script src="candies-generator.js"></script>
   <script src="character.js"></script>
   <script src="engine.js"></script>

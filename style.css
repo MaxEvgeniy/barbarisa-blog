@@ -263,3 +263,124 @@ footer p {
 .lb-close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border: 0; border-radius: 999px;
   background: var(--pink); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .lb-close:hover { background: var(--plum); }
+
+/* style.css — добавить в конец */
+.rive-mount { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #fff; border: 2px solid #f9cfe4; }
+.rive-mount canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.thumb-riv { display: block; margin-bottom: 10px; }
+.thumb-riv .rive-mount { height: 150px; aspect-ratio: auto; cursor: zoom-in; }
+.riv-art .rive-mount { max-width: 420px; margin: 0 auto; cursor: zoom-in; }
+.panel-riv { margin: 8px 0; }
+.rive-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center; }
+.rive-poster svg { width: 60%; max-width: 140px; height: auto; }
+.rive-poster span { font-size: .72rem; color: #b98aa8; word-break: break-all; }
+.lb-riv { width: min(80vw, 520px); aspect-ratio: 1 / 1; margin: 0 auto; background: #fff; }
+.lightbox .lb-body img { max-width: 100%; max-height: 78vh; border-radius: 16px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+
+/* style.css — добавить в конец */
+[hidden] { display: none !important; }
+#reader { margin-bottom: 20px; }
+#reader .back { display: inline-block; margin-bottom: 10px; }
+#reader .reader { border: 2px solid var(--pink); box-shadow: 0 10px 30px rgba(165, 54, 146, .22); }
+#reader .reader-nav { margin-top: 12px; }
+#feed { margin-top: 4px; }
+.art { background: #FFFDF4; }
+
+/* style.css — добавить в конец */
+.art, .thumb img, .rive-mount, .panel-img { background: #FFFDF4; }
+.thumb img { object-fit: contain; padding: 8px; }
+.art img { background: #FFFDF4; border-radius: 10px; }
+.rive-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; background: #FFFDF4; }
+.peppermint { width: 62%; max-width: 150px; height: auto; animation: peppermint-spin 7s linear infinite; transform-origin: 50% 50%; }
+@keyframes peppermint-spin { to { transform: rotate(360deg); } }
+.rp-note { font-family: 'Comfortaa', sans-serif; font-size: .72rem; color: var(--plum); }
+.rp-link { font-size: .7rem; color: var(--pink); text-decoration: none; border-bottom: 1px dashed var(--pink); }
+.rp-link:hover { color: var(--plum); border-bottom-color: var(--plum); }
+.lb-riv .rive-poster .peppermint { max-width: 260px; }
+@media (prefers-reduced-motion: reduce) { .peppermint { animation: none; } }
+
+/* style.css — добавить в конец */
+.rive-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block;
+  background: transparent; pointer-events: none; }
+.rive-mount { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden;
+  background: #FFFDF4; border: 2px solid #f9cfe4; }
+.thumb-riv .rive-mount { height: 150px; aspect-ratio: auto; cursor: zoom-in; }
+.riv-art .rive-mount { max-width: 420px; margin: 0 auto; cursor: zoom-in; }
+.lb-riv { width: min(80vw, 520px); aspect-ratio: 1 / 1; margin: 0 auto; }
+.rive-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; padding: 10px; text-align: center; background: #FFFDF4; }
+.peppermint { width: 58%; max-width: 150px; height: auto; animation: peppermint-spin 7s linear infinite; transform-origin: 50% 50%; }
+@keyframes peppermint-spin { to { transform: rotate(360deg); } }
+.rp-note { font-family: 'Comfortaa', sans-serif; font-size: .7rem; color: var(--plum); line-height: 1.35; }
+.rp-link { font-size: .7rem; color: var(--pink); text-decoration: none; border-bottom: 1px dashed var(--pink); }
+.rp-link:hover { color: var(--plum); border-bottom-color: var(--plum); }
+.lb-riv .rive-poster .peppermint { max-width: 260px; }
+@media (prefers-reduced-motion: reduce) { .peppermint { animation: none; } }
+
+/* style.css — добавить в конец */
+.rive-poster { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 5px; padding: 10px; text-align: center; background: #FFFDF4; overflow: auto; }
+.rive-poster::-webkit-scrollbar { width: 8px; }
+.rive-poster::-webkit-scrollbar-track { background: #fdeef5; }
+.rive-poster::-webkit-scrollbar-thumb { background: #EC268F; border-radius: 999px; border: 2px solid #fdeef5; }
+.peppermint { width: 46%; max-width: 120px; height: auto; animation: peppermint-spin 7s linear infinite; transform-origin: 50% 50%; }
+@keyframes peppermint-spin { to { transform: rotate(360deg); } }
+.rp-note { font-family: 'Comfortaa', sans-serif; font-size: .68rem; color: var(--plum); line-height: 1.3; }
+.rp-details { font-size: .68rem; color: var(--ink); max-width: 100%; }
+.rp-details summary { cursor: pointer; color: var(--pink); font-weight: 700; list-style: none; }
+.rp-details summary::-webkit-details-marker { display: none; }
+.rp-details summary::before { content: '▸ '; }
+.rp-details[open] summary::before { content: '▾ '; }
+.rp-details dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0 0; text-align: left; }
+.rp-details dt { color: var(--plum); font-weight: 700; }
+.rp-details dd { margin: 0; word-break: break-all; }
+.rp-detail { margin: 6px 0 0; text-align: left; color: #b98aa8; word-break: break-all; }
+.rp-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.rp-link { font-size: .68rem; color: var(--pink); text-decoration: none; border-bottom: 1px dashed var(--pink); }
+.rp-link:hover { color: var(--plum); border-bottom-color: var(--plum); }
+.riv-art .rive-poster .peppermint { max-width: 220px; }
+.lb-riv .rive-poster .peppermint { max-width: 260px; }
+@media (prefers-reduced-motion: reduce) { .peppermint { animation: none; } }
+
+/* style.css — добавить в конец */
+.riv-art .rive-mount { max-width: 460px; }
+.thumb-riv .rive-mount { height: 170px; }
+.rive-mount { background: #FFFDF4; }
+.rive-frame { background: transparent; }
+
+/* style.css — добавить в конец */
+.rive-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; pointer-events: none; }
+.rive-mount { position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: #FFFDF4; border: 2px solid #f9cfe4; }
+.thumb-riv .rive-mount { height: 170px; aspect-ratio: auto; cursor: zoom-in; }
+.riv-art .rive-mount { max-width: 460px; margin: 0 auto; cursor: zoom-in; }
+.lb-riv { width: min(80vw, 520px); aspect-ratio: 1 / 1; margin: 0 auto; }
+
+/* ── Инспектор поверх анимации, а не перед ней ── */
+.rive-mount { position: relative; }
+.riv-bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px;
+  background: rgba(255,251,214,.92);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border-bottom: 2px solid #f9cfe4;
+  border-radius: 14px 14px 0 0;
+  margin: 0; max-width: none;
+}
+.riv-bar-label { font: 700 .7rem/1 'Comfortaa', sans-serif; color: var(--plum); white-space: nowrap; }
+.riv-art-sel {
+  flex: 1; min-width: 0; max-width: 220px;
+  font: 400 .78rem/1 'Nunito', sans-serif; color: var(--ink);
+  padding: 5px 8px; border: 2px solid #f9cfe4; border-radius: 999px;
+  background: #fff;
+}
+.riv-art-sel:focus { outline: none; border-color: var(--pink); }
+.riv-open {
+  font: 700 .7rem/1 'Comfortaa', sans-serif;
+  color: var(--pink); text-decoration: none; white-space: nowrap;
+}
+.riv-open:hover { color: var(--plum); }
+
+/* в лайтбоксе инспектор не нужен — только анимация */
+.lb-riv .riv-bar { display: none; }
+.lb-riv { width: min(80vw, 520px); aspect-ratio: 1 / 1; margin: 0 auto; }

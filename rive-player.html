@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rive</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #fff; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const src = q.get('src') || '', id = q.get('id') || '';
+  const isTop = window.top === window.self;
+  const send = (type, code, detail, info) => {
+    try { parent.postMessage({ __rive: id, type, code: code || '', detail: detail || '', info: info || {} }, '*'); } catch (e) {}
+  };
+
+  if (!src) {
+    if (isTop && !/index\.html$/i.test(location.pathname)) location.replace('index.html');
+    send('error', 'nosrc');
+    return;
+  }
+
+  // Только canvas-рантайм — webgl2 не грузим, чтобы не было конфликта Renderer is null
+  const URLS = [
+    'https://cdn.jsdelivr.net/npm/@rive-app/canvas@2..21.0/rive.js',
+    'https://unpkg.com/@rive-app/canvas@latest/rive.js'
+  ];
+  const load = u => new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = u; s.onload = () => res(u); s.onerror = () => rej(new Error(u));
+    document.head.appendChild(s);
+  });
+
+  let inst = null, canvas = document.getElementById('c'), failed = false, announced = false;
+
+  function fail(code, detail) {
+    if (failed) return; failed = true;
+    send('error', code, detail);
+  }
+  function ready(info) {
+    if (announced) return; announced = true;
+    send('ready', '', '', info);
+  }
+
+  function build() {
+    if (!window.rive) { fail('runtime'); return; }
+    // Подавляем предупреждения ДО создания инстанса
+    try {
+      if (window.rive.Rive && window.rive.Rive.suppressDeprecationWarnings) {
+        window.rive.Rive.suppressDeprecationWarnings = ['default-state-machine', 'animations-param'];
+      }
+    } catch (e) {}
+
+    try { inst && inst.cleanup(); } catch (e) {}
+    inst = null;
+
+    const opts = {
+      src: src,
+      canvas: canvas,
+      autoplay: true,
+      splashScreen: false,
+      layout: new window.rive.Layout({
+        fit: window.rive.Fit.Contain,
+        alignment: window.rive.Alignment.Center
+      }),
+      onLoad: () => {
+        try { inst.resizeDrawingSurfaceToCanvas(); inst.play(); } catch (e) {}
+        // Собираем инфу об артбордах
+        let artboards = [];
+        try {
+          const c = inst.contents;
+          if (c && Array.isArray(c.artboards)) {
+            artboards = c.artboards.map(a => ({
+              name: a.name,
+              animations: (a.animations || []).map(x => typeof x === 'string' ? x : x.name).filter(Boolean),
+              stateMachines: (a.stateMachines || []).map(x => typeof x === 'string' ? x : x.name).filter(Boolean)
+            }));
+          }
+        } catch (e) {}
+        ready({ artboards: artboards, runtime: 'canvas' });
+      },
+      onLoadError: e => fail('load', String((e && (e.message || e.type)) || e || ''))
+    };
+
+    // Явно передаём artboard и stateMachine из URL
+    const artboard = q.get('artboard') || '';
+    const sm = q.get('sm') || '';
+    const anim = q.get('animation') || '';
+    if (artboard) opts.artboard = artboard;
+    if (sm) opts.stateMachines = sm;
+    else if (anim) opts.animations = [anim];
+
+    try { inst = new window.rive.Rive(opts); }
+    catch (e) { fail('load', String(e && e.message || e)); }
+  }
+
+  (async () => {
+    for (const u of URLS) {
+      try { await load(u); break; } catch (e) {}
+    }
+    if (!window.rive) { fail('runtime'); return; }
+    build();
+  })();
+
+  addEventListener('message', e => {
+    const d = e.data || {};
+    if (d.__rive !== id || !inst) return;
+    if (d.cmd === 'pause') { try { inst.pause(); } catch (_) {} }
+    if (d.cmd === 'play') { try { inst.play(); } catch (_) {} }
+  });
+  let t; addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { try { inst && inst.resizeDrawingSurfaceToCanvas(); } catch (e) {} }, 150);
+  });
+})();
+</script>
+</body>
+</html>
